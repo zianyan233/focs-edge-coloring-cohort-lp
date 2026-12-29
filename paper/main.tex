@@ -1,0 +1,555 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\textwidth}{6.2in}
+\setlength{\oddsidemargin}{.15in}
+\setlength{\textheight}{9in}
+\setlength{\topmargin}{-.64in}
+\setlength{\parskip}{1.5pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\F}{\alpha_{\rm forest}}
+\newcommand{\G}{\alpha_{\rm all}}
+\hypersetup{pdftitle={Computing the minimax load of online fractional edge coloring},pdfauthor={Yuanhongde Wang}}
+\title{Computing the minimax load of online fractional edge coloring}
+\author{Yuanhongde Wang}
+\date{Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+In the vertex-arrival relaxation of Cohen, Peng and Wajc, the current
+maximum degree determines the number of colors. The final maximum
+degree is unknown. We characterize the optimal worst-case load by
+finite rational linear programs with an explicit error bound.
+Forests already force the full general-graph value. The key is to
+reuse a lower-bound program as an online policy. Its two continuations
+follow either an old vertex or a newborn vertex. Averaging the latter
+continuations handles a star with unrelated neighbors. We remove the
+two finite horizons, on ancestry and degree, by rotating the available
+depths and sharing a palette across staggered restarts. The result
+computes the optimum to arbitrary precision; it does not give a
+closed form or an improved decimal estimate. Using online matching rounding we also identify the same infimum for randomized integral coloring when the maximum degree grows faster than the logarithm of the graph size.
+\end{abstract}
+
+\section{The optimization problem}
+We use the fractional model of Cohen, Peng and Wajc (CPW),
+FOCS 2019 \cite{cpw}, specifically the objective in the
+\href{https://www.cs.cmu.edu/~dwajc/pdfs/cohen19.pdf\#page=6}{author
+version, p.~5, Section 2.1, An LP Formulation}.
+In any finite simple graph, the vertices arrive one at a time in an
+arbitrary order. A vertex reveals all its edges to earlier vertices.
+Write $\delta$ for the maximum degree \emph{after} this revelation.
+For each revealed edge $e$, immediately and irrevocably choose
+$x_{e,c}\ge0$ for $1\le c\le\delta$ with sum one. Extend by zeros.
+The cost is $\max_{v,c}\sum_{e\ni v}x_{e,c}$, zero for an empty graph.
+The final maximum degree is not given. The offline cost on a nonempty
+graph is one by uniform assignment using the final palette and by
+the load at a vertex of maximum degree.
+
+Let $\G$ be the infimum, over online policies, of the worst cost.
+Write $\F$ for the same value under a promise that the graph is a
+forest, with no prescribed bipartition or arrival restriction. The
+lower bounds allow advance knowledge of the number of vertices;
+the upper bounds need none. Taking expectations of each decision
+on each fixed prefix turns any randomized policy into a deterministic
+fractional one with cost at most the expected maximum load on each
+fixed input. Thus randomization against oblivious inputs does not
+change these values. The deterministic upper bounds hold also
+under adaptive arrivals.
+
+CPW, Theorem 1.5, give the bounds $1.606$ and $1.777$ for general
+graphs. We address their minimization objective, not a separately
+numbered conjecture. The effective approximation scheme and the
+forest comparison below are our formulations. As in the terminology
+of \cite{cras}, it is the \emph{competitive ratio itself} that we
+approximate.
+
+\begin{theorem}\label{main}
+For every integer $m\ge2$, put $D=4m2^m$ and let $a_m$ be the
+rational optimum of the program in Section~\ref{tree} with parameters
+$(D,m)$. Then
+\[
+ a_m\ \le\ \F\ \le\ \G\ \le\
+ (1+1/m)(1+2/m)^2a_m\ \le\ a_m+20/m .
+\]
+The multiplicative upper bound is achieved as a guarantee by an
+explicit deterministic online policy. In particular
+$\F=\G=\sup_{m\ge2}a_m=\lim_{m\to\infty} a_m$.
+\end{theorem}
+
+Taking $m\ge\max(2,\ceil{20/\epsilon})$ gives an additive
+$\epsilon$ certificate without a promise on graph size or degree.
+The programs are very large. The point of an explicit modulus is that
+one need not guess when finite lower bounds are close to optimal.
+
+\section{A program for one distinguished vertex}\label{tree}
+Temporarily let $D,m$ be any positive integers. A node has a remaining
+switch count $r$, clock $s$, degree $d$ and load $L\in\mathbb R^D$.
+Initially these are $(m,0,0,0)$. Impose $0\le L_c\le a$ everywhere.
+If $r=0$ stop. Otherwise, for \emph{every} integer pair
+\[
+ s\le t\le D,\qquad d<t,\qquad 1\le h\le t
+\]
+introduce a separate probability vector $x$ supported on $[t]=
+\{1,\ldots,t\}$. For that pair create both children
+\begin{equation}\label{split}
+ (r,t,d+1,L+x),\qquad (r-1,t,h,hx).
+\end{equation}
+These follow the old endpoint or switch to a newborn with $h$
+neighbors. The clock may stay still or jump; $h$ need not equal $t$.
+An empty action set ends a branch. Keep separate copies for separate
+histories, even if their parameters agree. Minimize $a$.
+
+The positive rank $r(D+1)-d$ at a node with $r>0$ drops on any
+transition to another such node. The depth is at most $m(D+1)$,
+including a possible last transition to $r=0$. The tree has at most
+$(1+2D^2)^{m(D+1)+1}$ nodes. This is a finite rational LP.
+The unit bound on vector coordinates and $L_c\le d$
+give feasibility at $a=D$. We may restrict $a$ to $[0,D]$ and
+take a rational optimal vertex. Call an assignment of all descendants
+a \emph{plan}. Plans at equal $(r,s,d)$ can be averaged entry by
+entry: all constraints, including the new loads in \eqref{split},
+are linear. The resulting plan starts at the averaged load.
+
+\begin{lemma}\label{forest}
+The program optimum is at most $\F$.
+\end{lemma}
+\begin{proof}
+Fix a policy of cost at most $a$ on forests. Put $Q=m(D+1)$.
+Start with $(D!)^Q$ isolated active vertices, each in its own
+component. At a node keep one active vertex per participating
+component, all of degree $d$. Their number $N$ is deterministic
+along a branch. The node carries a distribution of prefixes and
+active sets. Let $L$ be the expected average load over the active
+vertices. The current maximum degree is $s$.
+
+For a pair $(t,h)$, first raise the maximum to $t$ if necessary
+by a disjoint star, never active. Group the active vertices in
+$h$-tuples in a fixed order. For each tuple reveal one fresh vertex
+adjacent precisely to its members. There are enough factors of $D!$
+for all divisions by $h$ along the branch. Each new vertex merges
+distinct trees, and the maximum stays $t$. Let $x$ be the expected
+sum of the assignments of the $N$ new edges divided by $N$.
+This is a probability vector on $[t]$.
+
+For the old continuation, independently of the assignments, retain
+one uniformly chosen old member of each tuple. Conditional on the
+completed batch, the expected mean is the mean over all updated
+old members. For the new continuation, retain all newborns. Their
+number is $N/h$. The resulting means after taking expectations are
+respectively $L+x$ and $hx$, with precisely the degrees in
+\eqref{split}. Both continuations use the same $x$ because the choice
+is made after the batch. In either case only one active vertex per
+merged component remains. This thinning is important: retaining
+all the old members could introduce cycles in a later batch.
+
+Repeat down the finite tree. Every mean satisfies the cost bound,
+including at $r=0$. All randomness here can be viewed as averaging
+over fixed legal instances. If size is known, fix one common upper
+bound on the number of vertices in these experiments in advance
+and pad each stopped input with isolated vertices. No decisions at a
+common prefix can depend on which continuation is taken. This proves
+feasibility, then the lemma by taking the infimum.
+\end{proof}
+
+\section{Using a plan online}\label{epoch}
+Fix a root plan of bound $a$. We first work within a period of
+arrivals, ignoring edges of earlier periods. Each period starts with
+all existing vertices treated as isolated. Use a fixed positive
+integer $b$ and the nondecreasing clock
+\[
+ t=\begin{cases}
+ \delta & b=1,\\
+ \ceil{\delta/b}+1 & b>1 .
+ \end{cases}
+\]
+Here $\delta$ still counts \emph{all} edges of the input so far.
+Only arrivals with edges need processing. Assume $t\le D$ throughout
+the period. A local palette has $b$ copies of each of the first $t$
+coordinates. These are slots, not yet the actual colors.
+
+\begin{lemma}\label{period}
+A period admits online unit assignments with load at most
+$(1+1/m)a$ per vertex and local slot.
+\end{lemma}
+\begin{proof}
+At each vertex keep $b$ lanes used in round-robin order on its edges
+to later arrivals. Each lane has one plan at each level
+$r=1,\ldots,m$. A blank lane uses the root plan truncated to each
+switch count $r$ (stop after $r$ switches). All lanes start blank
+for vertices present before the period or born without edges.
+
+Suppose a new vertex has $k>0$ older neighbors. Set $h=\ceil{k/b}$.
+For each new edge select the next lane at its old endpoint. At
+every level $r$ of this lane read the vector $x_{e,r}$ for $(t,h)$.
+Replace the plan by its old continuation and save its new
+continuation for the arriving vertex. Put the following amount on
+\emph{each} copy of coordinate $c$ for this edge:
+\begin{equation}\label{emit}
+ \frac{1}{bm}\sum_{r=1}^m x_{e,r,c}.
+\end{equation}
+The total is one. The selected lane determines the vector, not the
+copy that receives it.
+
+Initialize all $b$ lanes of the newborn identically. At level
+$r-1$ for $2\le r\le m$ take the average of the $k$ saved new
+continuations from level $r$. Each has parameters $(r-1,t,h)$,
+even if its parent had a different history or degree.
+Level $m$ starts blank. The saved level-zero plans are not used
+for future decisions, but their load bounds will be used below.
+
+To check legality, consider a vertex born with $k_0$ neighbors in
+this period (zero for an existing vertex). Before its $j$-th later
+edge in this period, the selected lane has received
+$\lfloor(j-1)/b\rfloor$ such increments. Its starting virtual degree
+was at most $\ceil{k_0/b}$. Including the current increment, the
+virtual degree at every level is therefore at most
+\[
+ \ceil{k_0/b}+\ceil{j/b}\le\ceil{(k_0+j)/b}+1\le t
+ \qquad (b>1).
+\]
+For $b=1$ the sum is $k_0+j\le\delta$. The recorded clock cannot
+exceed the current one, and $h\le t$. Hence every request is legal.
+In particular, successive uses of a lane need not have the same
+newborn size.
+
+Fix a vertex and a coordinate, taking all vectors zero outside
+their support. Let $B_i$ for $0\le i<m$ be the actual incoming
+contribution at this coordinate to one copy from level $i+1$,
+\emph{before} division by $m$. At a nonempty birth this is
+$\sum_e x_{e,i+1,c}/b$. The averaged starting load in the saved
+plan at level $i$ is
+\[
+ \frac{h}{k}\sum_e x_{e,i+1,c}\ \ge\ B_i.
+\]
+In particular $B_0\le a$ even though we discarded that plan. At
+an empty birth take all these $B_i=0$, and always put $B_m=0$.
+For lane $\ell$, let $O_{\ell,i}$ be the sum of the later
+selected vectors at level $i$ in the coordinate, without scaling.
+Following the old continuations gives
+$B_i+O_{\ell,i}\le a$ for $1\le i\le m$. By \eqref{emit} the
+total load on a copy is
+\[
+ \frac1m\left(\sum_{i=0}^{m-1} B_i+
+     \frac1b\sum_{\ell=1}^b\sum_{i=1}^m O_{\ell,i}\right)
+ \le \frac{(m+1)a}{m}.
+\]
+Thus one discarded layer suffices, regardless of the length of an
+ancestral chain in the actual graph.
+\end{proof}
+
+\section{Sharing the actual palette}
+Use $m$ simultaneous schedules, indexed by $s=0,\ldots,m-1$.
+Schedule $s$ ends its periods at the degrees
+\[
+ 2^s,\ 2^{s+m},\ 2^{s+2m},\ \ldots .
+\]
+Assign each arrival to the period containing its post-arrival
+degree, with the right endpoint included. Skip periods jumped over.
+Use $b=1$ in the first period and
+$b=\max(1,\lfloor L/m\rfloor)$ in each period $(L,2^m L]$ thereafter.
+
+Set $D=4m2^m$. First periods fit. In a later period,
+$L<(b+1)m\le2bm$, so $t\le 2m2^m+2\le D$.
+The number of slots used by a period up through degree $\delta$
+is $bt$. For $b=1$ it equals $\delta$; otherwise
+\[
+ bt\le\delta+2b\le (1+2/m)\delta .
+\]
+Open only the slots needed to date. Never reuse a slot in a new period.
+
+Put $\rho=1+2/m$. The current periods use at most $m\rho\delta$
+slots together. Every past period has an endpoint $U<\delta$ and
+used at most $\rho U$ slots. Over \emph{all} schedules each power
+of two occurs as endpoint just once. The sum of those below $\delta$
+is less than $2\delta$. Thus the number of slots ever opened,
+divided by $m$, is at most
+\[
+ \rho\delta+2\rho\delta/m=\rho^2\delta .
+\]
+This is a prefix bound, not an amortized bound over input lengths.
+
+In opening order lay the slots on the nonnegative real line as
+consecutive half-open intervals of width $1/m$. Partition that line
+into bins of width $\rho^2$, numbered from one. Each bin is one
+actual color. For an edge, put the local assignment to each slot
+as a constant density on its interval and zero on slots from
+previous periods. Assign to each color the integral over its bin.
+This is rational interval arithmetic. Only the first $\delta$
+bins are needed. Each schedule supplies mass $1/m$ and no previously
+placed interval moves. By Lemma~\ref{period}, at a vertex the sum
+of densities is at most $(1+1/m)a$ everywhere, so its load on any
+actual color is at most $\rho^2(1+1/m)a$.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Use Lemma~\ref{forest} and the preceding construction with $a=a_m$.
+For a self-contained coarse bound $\G\le2$, greedily assign an
+integral color to each incoming edge, in any order within the star.
+At most $2\delta-2$ colors are forbidden. Merge consecutive pairs of
+colors into one, giving load at most two on $[\delta]$ at every
+prefix. Thus $a_m\le2$. For $m\ge2$ the excess factor is
+$5/m+8/m^2+4/m^3\le10/m$. This gives the claimed error, equality
+of the two values, and convergence without needing monotonicity.
+\end{proof}
+
+\paragraph{Parallel edges in the fractional model.}
+The same value holds if a vertex may reveal multiple edges to a
+neighbor. Count multiplicities in $k,j,\delta$ and process the
+parallel edges consecutively, advancing the old endpoint's lanes
+after each one and averaging over edge occurrences at the newborn.
+Nothing in Lemma~\ref{period} requires distinct parents. The forest
+lower bound still applies by inclusion. The following size estimates
+and the integral results below refer to simple graphs.
+
+\paragraph{Attainment and resources.}
+For existence of an exact policy with unlimited real advice, label
+vertices by arrival index. There are countably many finite prefixes.
+Take policies for increasing $m$ and diagonalize over prefixes,
+using compactness of the finite products of decision simplices.
+On the resulting subsequence every decision converges. Each prefix
+load uses finitely many decisions and is continuous in them. The
+limit policy therefore meets the optimum. This argument does not
+compute the exact minimizing policy.
+
+For the effective scheme one may solve the bounded rational LP by
+enumerating bases and comparing rational objectives; no real oracle
+is needed. Let $S$ be the encoded size of the full LP. This
+preprocessing takes at most $2^{\mathrm{poly}(S)}$ bit operations by
+linear elimination and determinant bounds. With $m$ fixed, the
+online part takes polynomial time and space in the input length.
+For instance, on $n$ vertices, $b\le n$ in each used period.
+One can store explicit descendant arrays for at most $m^2 n^2$
+active lane-level pairs and process each edge by scanning and
+averaging arrays, then splitting slots across bins. Even copying
+all lanes at a birth and scanning all active arrays at each
+arrival takes $O_m(n^3)$ rational operations in total with direct
+array indexing. A common denominator for the fixed root plan,
+multiplied by $(n!)^n$, suffices for all plan entries: every birth
+adds at most one division by an integer at most $n$ along a dependency
+chain. Copy scaling and bin intersections require only additional
+factors dividing a fixed function of $m$ times $n!$ per assignment.
+Hence the bit lengths too are polynomial for fixed precision.
+
+\section{What carries over to other models}
+A fractional policy of bound $a$ can be expressed using
+$\ceil{a\delta}$ fractional matchings: give each coordinate an
+interval of length $a$, divide its density by $a$, and integrate
+over unit bins. The following converse in the large-degree limit
+also explains why the fixed finite instances in Lemma~\ref{forest}
+are informative even when rounding is of interest.
+
+\begin{corollary}\label{dense}
+Suppose an online algorithm on general simple graphs, under the
+same vertex arrivals and without the final degree, uses at most
+$(C+o(1))\Delta$ colors with probability $1-o(1)$ on every fixed
+input sequence with final maximum degree $\Delta=\omega(\log n)$.
+Colors may be integral matchings or fractional matchings of unit
+capacity, with unit coverage per edge. Then $C\ge\G$.
+\end{corollary}
+\begin{proof}
+Fix $m$ and the entire finite family of forest experiments in
+Lemma~\ref{forest}, including all possible choices of representatives.
+Include the option to stop at each nonempty vertex prefix and pad
+to the same size $N$ by isolated vertices. Here nonempty means that
+some edge is present. Replace each vertex by a block of $q$ independent
+copies and every edge by a complete bipartite graph between its blocks.
+Reveal a block consecutively in fixed order. For a stopped input of
+degree $\delta>0$ the new size is $qN$ and maximum degree $q\delta$.
+The blown-up graphs need not be forests.
+
+Fix $\eta>0$. For all sufficiently large $q$ one random tape works
+simultaneously on this finite family with bound $(C+\eta)q\delta$
+at each stopping point, by a union bound. An algorithm told the
+size always sees the same size. Relabel colors by first positive use,
+breaking ties consistently. At the end of any block the number of
+colors already used is bounded by the padded stopping test. The
+simulation is online at the original vertex granularity.
+
+For an original edge, average its $q^2$ copy assignments. For each
+color, the resulting load at an original vertex is at most
+$q/q^2=1/q$. View colors as unit intervals in order and group by
+bins of width $(C+\eta)q$, splitting a boundary interval
+proportionally. Only $\delta$ bins are needed at the current
+prefix; every bin load is at most $C+\eta$. This supplies consistent
+fractional decisions on all prefixes needed by the forest proof.
+Consequently $a_m\le C+\eta$. Send $\eta$ to zero and take the
+supremum over $m$.
+\end{proof}
+
+We next show why small assignments on \emph{late} edges suffice
+for a converse. This step uses a published rounding result, not
+just the LP.
+
+\begin{theorem}\label{integral}
+For every fixed $\epsilon>0$, there is a randomized online integral
+edge-coloring algorithm on general simple graphs under vertex
+arrivals, given $n$ but no degree bound, using at most
+$(\G+\epsilon)\Delta$ colors with high probability on every
+oblivious input sequence with $\Delta/\log n\to\infty$.
+Thus the infimum of achievable asymptotic high-probability
+coefficients in this model is $\G$.
+\end{theorem}
+\begin{proof}
+Fix $m$, and write $A=(1+1/m)\rho^2 a_m$. Stretch our policy to
+$\ceil{A\delta}$ unit-capacity fractional colors as above, always
+in order. On an edge arriving at current maximum $\delta>0$ every
+entry is at most $K_m/\delta$ for a constant depending only on $m$.
+Indeed each active slot has density at most $1/b$, and
+$\delta\le 2^{m+1}mb$ even in the first period. The original
+bin has width $\rho^2$, and stretching to unit bins cannot increase
+the maximum entry since $A\ge1$. Take $K_m=\rho^2 2^{m+1}m$.
+
+We use Theorem B.1 of \cite{bsvw}: for an online stream of a
+fractional matching with all entries bounded by a known small $u$,
+there is online randomized matching with each marginal at least
+$(1-s(u))$ times the corresponding entry, where $s(u)\to0$ as
+$u\to0$. This is the general-graph result. We use independent
+random tapes across colors and passes, with ideal random draws
+and real arithmetic as in the rounding model.
+
+Fix a rational $0<p<1/4$ and a positive integer $R$, both constants.
+In each of $R$ successive passes, run a fresh stretched policy on
+the graph of edges not colored by preceding passes. Passes are
+pipelined: at each vertex finish its current star in the first
+pass, give just the remaining edges of that star to the second,
+and so on. No pass uses feedback from a later one. Each pass sees
+all vertices, possibly with empty stars. Put
+$T=\ceil{\log_2(n+1)}$. In a pass, edges arriving while that pass's
+current maximum degree is less than $T$ are included in the
+fractional computation but ignored for rounding. They form a
+prefix of maximum degree below $T$. For the rest we have the
+known bound $u=K_m/T$; assume $n$ large enough that $u\le0.99$
+and $s(u)\le p/2$. For small $n$ where $u>0.99$ use greedy instead.
+
+Independently select each fractional color with probability $p$
+upon opening it. Run the matching procedure on each selected
+color, on just the nonignored edges, feeding fixed fractional
+values even if another color wins the same edge. Order edges
+within a star consistently. For each edge accepted by any of the
+procedures, choose one accepting color. All resulting color classes
+are matchings. Palettes of the passes are disjoint. Greedily color
+the final residual online in one more disjoint palette.
+
+For the analysis condition on all earlier passes. The present
+residual input is fixed, so its fractional streams and the number
+of available colors are fixed. If its maximum degree is $d_i$
+($d_0=\Delta$), there are at most $A d_i+1$ colors. Independence
+and unit edge mass give every nonignored edge probability at least
+\[
+  1-\exp(-p(1-p/2))\ \ge\ p(1-p)=:\lambda
+\]
+of being covered, using $1-e^{-z}\ge z-z^2/2$ for $z\ge0$.
+The expected remaining degree at any vertex is at most
+$(1-\lambda)d_i+T$. Changing the selection and matching tape
+of one color affects coverage at that vertex by at most two edges:
+only the old and new matched edges of that color can matter.
+The number of selected colors changes by at most one. By the
+bounded differences inequality on these independent color tapes,
+for any fixed $\tau>0$, except with probability at most
+$(n+1)\exp(-\Omega_{m,\tau}(\Delta))$ in this pass,
+\[
+ d_{i+1}\le(1-\lambda)d_i+T+\tau\Delta,\qquad
+ \text{colors used in pass }i\le p(A d_i+1)+\tau\Delta .
+\]
+Indeed the sum of squared difference bounds is at most
+$4(A\Delta+1)$. These estimates are uniform in earlier passes.
+A union bound over the fixed number $R$ gives high probability.
+
+Since $T=o(\Delta)$, iteration and the final greedy bound $2d_R$
+give total colors divided by $\Delta$ at most
+\[
+ \frac{A}{1-p}+2(1-\lambda)^R+
+ O_{m,p,R}(\tau)+o(1).
+\]
+For instance $d_i/\Delta\le(1-\lambda)^i+
+(\tau+T/\Delta)/\lambda$. Choose $m$ large, then $p$ small,
+$R$ large, and $\tau$ small, in that order, to make the bound
+less than $\G+\epsilon$. The algorithm has a constant number of
+passes for fixed precision, with at most $O_{m,R}(n)$ matching
+streams and polynomially many stream updates, in addition to the
+fractional computation. No estimate of $\Delta$ is used.
+Corollary~\ref{dense} supplies the reverse inequality.
+\end{proof}
+
+The theorem concerns a family for fixed precision, not a uniform
+vanishing-error rate for a single algorithm. It does not cover
+adaptive adversaries for integral coloring, arbitrary edge arrivals
+or the offline LP with a variable for each integral matching.
+
+\section{Comparison and proof audit}
+CPW's Section 5.2 and Appendix E use phase means and a choice of
+whether to follow a new cohort. Their state can switch from old to
+new only once; a phase-$k$ birth has degree $k$. We share their
+averaging observation. Here the clock, birth size and previous degree
+are separate, and the program branches repeatedly on both outcomes.
+The forest experiment discards all but one representative per merged
+tree. More importantly, we need the converse direction. CPW's general
+upper bound analyzes bounded water filling, not the continuation
+tables of their lower LP. Relabeling the variables of a one-switch
+program cannot supply the missing subtrees for arbitrary mixtures at
+birth. Even with those subtrees, simply resetting a whole vertex can
+lose its entire incoming load. Rotating the levels loses only one
+layer. The separate degree construction controls both the capacity
+of a lane and the total number of slots \emph{already} opened.
+
+Blikstad, Svensson, Vintan and Wajc \cite[Theorem B.11]{bsvw}
+combine rounding with the CPW fractional guarantee for unknown
+degree. Our proof of Theorem~\ref{integral} uses the same general idea of repeated sampling, but applies their matching theorem directly after removing a short low-degree prefix from rounding in each pass. The load characterization itself uses no rounding.
+The general goal of computing a competitive ratio to arbitrary
+precision also occurs in scheduling \cite[Definition 1.1]{cras};
+our finite reduction uses averages of two possible endpoint
+continuations rather than a discretized space of job schedules.
+We make no priority claim.
+
+\paragraph{Checks on the argument.}
+The two children of a node must use the same vector; sampling old
+representatives before exposing the batch \emph{and revealing that
+choice} would not justify this. At the other end, rounding the two
+parts of a degree separately can consume an extra unit: with $b=2$
+and one edge on either side of birth, the two ceilings sum to two,
+not one. This is why $t$ has slack when $b>1$. Finally one cannot
+allocate full future palettes at the start of a period: a jump could
+leave no room at the current prefix. Allocation in opening order
+avoids using that future budget.
+
+\paragraph{Formal coverage.}
+In \texttt{Key.lean}, \texttt{Relay.Good} unfolds the LP to finite
+fuel; the upper caps suffice since all loads reachable from zero
+are nonnegative. \texttt{emit} trims unused fuel after a switch.
+\texttt{lowerTree} and \texttt{cohortFeasible} derive feasibility
+from an abstract cohort experiment with explicit mean identities.
+\texttt{mix}, \texttt{meanLive} and \texttt{star} check the simultaneous
+one-level update for heterogeneous neighbors. \texttt{laneRoom},
+\texttt{resetSum} and \texttt{epoch} verify the ceiling and load
+inequalities. \texttt{horizon}, \texttt{pastPowers},
+\texttt{prefixBudget} and \texttt{pack} verify scale and transport
+calculations given their stated arithmetic or matrix hypotheses.
+\texttt{squeeze} proves equality, the error interval and the least
+upper bound given the forest and general bounds for every $m$.
+The forest realization, full online state induction, construction of
+the interval matrix, LP algorithms, compactness and
+both large-degree results are on paper. These checks are not an
+end-to-end formalization of Theorem~\ref{main}.
+
+\begin{thebibliography}{9}\raggedright
+\bibitem{cpw}
+I.~R. Cohen, B. Peng and D. Wajc.
+\href{https://doi.org/10.1109/FOCS.2019.00010}{Tight bounds for online edge coloring}.
+FOCS 2019, 1--25.
+Numbering and internal pages refer to the
+\href{https://arxiv.org/pdf/1904.09222}{full version},
+Theorem 1.5, Section 2.1, Section 5.2 and Appendix E.
+\bibitem{bsvw}
+J. Blikstad, O. Svensson, R. Vintan and D. Wajc.
+\href{https://arxiv.org/pdf/2402.18339\#page=35}{Online edge coloring is (nearly) as easy as offline}.
+arXiv:2402.18339, Theorem B.1 and Appendix B.1. See also the
+\href{https://doi.org/10.1137/24M1689788}{journal version}.
+\bibitem{cras}
+E. G\"unther, O. Maurer, N. Megow and A. Wiese.
+\href{https://arxiv.org/pdf/1204.0897}{A new approach to online scheduling: Approximating the optimal competitive ratio}.
+arXiv:1204.0897.
+\end{thebibliography}
+\end{document}

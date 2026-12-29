@@ -1,0 +1,20 @@
+$ sh verify.sh
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+'Relay.emit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Relay.mix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Relay.meanLive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Relay.birth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Relay.star' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Relay.laneRoom' depends on axioms: [propext, Quot.sound]
+'Relay.resetSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Relay.epoch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Relay.pastPowers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Relay.prefixBudget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Relay.pack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Relay.modulus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Relay.squeeze' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Relay.forestMeans' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Relay.lowerTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Relay.cohortFeasible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Relay.horizon' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0

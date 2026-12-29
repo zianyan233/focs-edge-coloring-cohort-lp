@@ -1,0 +1,40 @@
+{
+  "title": "Computing the minimax load of online fractional edge coloring",
+  "status": "preprint",
+  "date": "2026-12-30",
+  "version": "1.0.0",
+  "authors": [
+    "Yuanhongde Wang"
+  ],
+  "pdf": "paper/main.pdf",
+  "tex": "paper/main.tex",
+  "license": "LicenseRef-AllRightsReserved-NoClaude",
+  "verification": "Lean 4.36.0, precompiled Mathlib; sh verify.sh with LEAN_PATH set, 17 standard-axiom reports. Relay.cohortFeasible assumes an abstract cohort experiment. Relay.star checks one heterogeneous update; epoch and pack check load and transport arithmetic. Relay.squeeze takes the LP bounds as hypotheses. Forest construction, full policy induction, interval layout, LP complexity, compactness and large-degree results are on paper. Build the PDF separately with Tectonic.",
+  "problemSources": [
+    {
+      "label": "Cohen, Peng and Wajc · FOCS 2019, 1–25",
+      "url": "https://doi.org/10.1109/FOCS.2019.00010"
+    },
+    {
+      "label": "Author version · §2.1, p. 5, An LP Formulation",
+      "url": "https://www.cs.cmu.edu/~dwajc/pdfs/cohen19.pdf#page=6"
+    },
+    {
+      "label": "Theorem 1.5, general graphs and unknown maximum degree",
+      "url": "https://arxiv.org/pdf/1904.09222#page=3"
+    },
+    {
+      "label": "Appendix E, one-switch lower bound",
+      "url": "https://arxiv.org/pdf/1904.09222#page=31"
+    },
+    {
+      "label": "Blikstad, Svensson, Vintan and Wajc · Theorems B.1 and B.11",
+      "url": "https://arxiv.org/pdf/2402.18339#page=32"
+    },
+    {
+      "label": "Günther, Maurer, Megow and Wiese · Definition 1.1, competitive-ratio approximation scheme",
+      "url": "https://arxiv.org/pdf/1204.0897#page=2"
+    }
+  ],
+  "scope": "[Cohen–Peng–Wajc, FOCS 2019, §2.1](https://arxiv.org/pdf/1904.09222#page=6), general-graph objective bounded in Theorem 1.5, not a separately numbered conjecture. Under arbitrary vertex arrivals with final maximum degree unknown, irrevocably split each edge over the current maximum degree many colors, minimizing worst vertex/color load. For every integer m≥2 a finite rational LP gives a_m ≤ α_forest ≤ α_all ≤ (1+1/m)(1+2/m)²a_m ≤ a_m+20/m. Thus forests suffice and the optimum is computable to arbitrary precision. The upper policy is deterministic. Separately, the same infimum holds for high-probability integral coloring of simple graphs with Δ/ log n → ∞ against oblivious vertex orders, with n known, using [Blikstad et al., Theorem B.1](https://arxiv.org/pdf/2402.18339#page=32). Fixed-precision policies, not a closed form, numerical improvement, or priority claim."
+}
