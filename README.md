@@ -1,5 +1,7 @@
 # Computing the minimax load of online fractional edge coloring
 
+[Zenodo archive](https://doi.org/10.5281/zenodo.25834976)
+
 **Independent preprint · 2026-12-30** · [Yuanhongde Wang](https://orcid.org/0009-0002-0915-1481) · [Paper (PDF)](paper/main.pdf) · [LaTeX](paper/main.tex)
 
 [Cohen–Peng–Wajc, FOCS 2019, §2.1](https://arxiv.org/pdf/1904.09222#page=6), general-graph objective bounded in Theorem 1.5, not a separately numbered conjecture. Under arbitrary vertex arrivals with final maximum degree unknown, irrevocably split each edge over the current maximum degree many colors, minimizing worst vertex/color load. For every integer m≥2 a finite rational LP gives a_m ≤ α_forest ≤ α_all ≤ (1+1/m)(1+2/m)²a_m ≤ a_m+20/m. Thus forests suffice and the optimum is computable to arbitrary precision. The upper policy is deterministic. Separately, the same infimum holds for high-probability integral coloring of simple graphs with Δ/ log n → ∞ against oblivious vertex orders, with n known, using [Blikstad et al., Theorem B.1](https://arxiv.org/pdf/2402.18339#page=32). Fixed-precision policies, not a closed form, numerical improvement, or priority claim.
